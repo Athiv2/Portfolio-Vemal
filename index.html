@@ -65,7 +65,7 @@ nav.solid{background:#000}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .badge{display:inline-flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.2em;color:var(--red);font-weight:700;margin-bottom:10px}
 .badge i{font-style:normal;background:var(--red);color:#fff;padding:2px 6px;border-radius:2px;letter-spacing:0}
-.hero h1{font-size:clamp(54px,12vw,128px);line-height:.92}
+.hero h1{font-size:clamp(54px,12vw,128px);line-height:.92;overflow-wrap:anywhere}
 .hero .role{font-size:clamp(15px,2.4vw,20px);font-weight:600;margin:14px 0 8px}
 .hero p{font-size:clamp(14px,2vw,18px);color:#e5e5e5;line-height:1.5;text-shadow:0 2px 6px rgba(0,0,0,.6);min-height:3em}
 .btns{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
@@ -173,6 +173,9 @@ main{margin-top:-6vh;position:relative;z-index:5;padding-bottom:30px}
 .logbox{margin-top:16px;background:#0b0b0b;border:1px solid #3a1014;border-radius:8px;padding:10px 12px;font:11px/1.7 ui-monospace,Menlo,Consolas,monospace;height:122px;overflow:hidden}
 .logbox .lh{color:var(--red);font-size:10px;letter-spacing:.14em;margin-bottom:4px}
 .logbox div:not(.lh){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}.logbox .al{color:#ff5470}
+.hero-photo{position:absolute;top:0;right:0;height:100%;width:min(62%,820px);object-fit:cover;object-position:50% 8%;opacity:.9;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to left,#000 55%,transparent);mask-image:linear-gradient(to left,#000 55%,transparent)}
+@media(max-width:760px){.hero-photo{width:100%;opacity:.38;object-position:50% 6%;-webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent);mask-image:linear-gradient(to bottom,#000 45%,transparent)}}
 .hero-id{display:flex;align-items:center;gap:14px;margin-bottom:12px}.hero-id .badge{margin:0}
 .havatar{width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:center 20%;border:2px solid var(--red);box-shadow:0 0 18px rgba(229,9,20,.5)}
 #about{padding:0 4%;margin:0 0 40px}
@@ -221,6 +224,7 @@ main{margin-top:-6vh;position:relative;z-index:5;padding-bottom:30px}
 
 <!-- ================= HERO ================= -->
 <header id="home" class="hidden">
+  <img class="hero-photo" src="hero.jpg" alt="" aria-hidden="true" onerror="this.remove()">
   <div class="hero">
     <div class="hero-id"><img id="hImg" class="havatar" alt="Vemalathithan" hidden><div class="badge"><i>S</i> PORTFOLIO SERIES</div></div>
     <h1 id="hName"></h1>
