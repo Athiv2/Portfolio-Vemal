@@ -65,7 +65,7 @@ nav.solid{background:#000}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .badge{display:inline-flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.2em;color:var(--red);font-weight:700;margin-bottom:10px}
 .badge i{font-style:normal;background:var(--red);color:#fff;padding:2px 6px;border-radius:2px;letter-spacing:0}
-.hero h1{font-size:clamp(54px,12vw,128px);line-height:.92;overflow-wrap:anywhere}
+.hero h1{font-size:min(11vw,128px);line-height:.92;white-space:nowrap}
 .hero .role{font-size:clamp(15px,2.4vw,20px);font-weight:600;margin:14px 0 8px}
 .hero p{font-size:clamp(14px,2vw,18px);color:#e5e5e5;line-height:1.5;text-shadow:0 2px 6px rgba(0,0,0,.6);min-height:3em}
 .btns{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
@@ -184,6 +184,45 @@ main{margin-top:-6vh;position:relative;z-index:5;padding-bottom:30px}
 .ab h2{font-size:clamp(26px,4vw,40px)}.ab p{color:#ddd;line-height:1.6;margin:8px 0 12px;font-size:14px;max-width:62ch}
 .facts{display:flex;flex-wrap:wrap;gap:8px}.facts span{font-size:12px;border:1px solid #444;border-radius:99px;padding:4px 11px;color:#ddd}
 @media(max-width:560px){.ab{flex-direction:column;text-align:center;align-items:center}.facts{justify-content:center}}
+
+/* ===== More animations (transform/opacity only, paused off-screen) ===== */
+@keyframes up{from{opacity:0;transform:translateY(22px)}}
+@keyframes ltr{from{opacity:0;transform:translateY(55%) rotate(4deg);filter:blur(6px)}}
+@keyframes pop{from{opacity:0;transform:scale(.7) translateY(14px)}}
+@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes kb{to{scale:1.07}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(229,9,20,.55)}70%,100%{box-shadow:0 0 0 14px rgba(229,9,20,0)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.ltr{display:inline-block;animation:ltr .7s var(--ease) backwards;animation-delay:calc(var(--d)*55ms + .15s)}
+#home.go .hero>:nth-child(1){animation:up .7s var(--ease) backwards}
+#home.go .hero>:nth-child(3){animation:up .7s var(--ease) .75s backwards}
+#home.go .hero>:nth-child(4){animation:up .7s var(--ease) .9s backwards}
+#home.go .hero>:nth-child(5){animation:up .7s var(--ease) 1.05s backwards}
+#home.go .term{animation:up .8s var(--ease) 1.2s backwards}
+.hero-photo{will-change:transform;animation:kb 20s ease-in-out infinite alternate}
+#home.off .hero-photo,#home.off .hero h1{animation-play-state:paused}
+.profile{animation:pop .6s var(--ease) backwards}
+.profile:nth-child(2){animation-delay:.12s}.profile:nth-child(3){animation-delay:.24s}
+.rv.in .card{animation:up .6s var(--ease) backwards;animation-delay:calc(var(--ci,0)*70ms)}
+.rv.in .facts span{animation:pop .5s var(--ease) backwards;animation-delay:calc(var(--ci,0)*80ms + .2s)}
+.rv.in .ab>img{animation:pop .7s var(--ease) backwards}
+.ab>img{box-shadow:0 0 0 2px var(--red),0 10px 30px rgba(229,9,20,.25)}
+.row h2::after{content:'';display:block;height:3px;width:0;background:var(--red);margin-top:4px;transition:width .9s var(--ease) .25s}
+.rv.in h2::after{width:44px}
+.card::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.2) 50%,transparent 60%);transform:translateX(-130%);pointer-events:none;z-index:3}
+@media(hover:hover){.card:hover::after{transform:translateX(130%);transition:transform .8s var(--ease)}}
+.card.sk .num{transition:color .3s,-webkit-text-stroke-color .3s}
+@media(hover:hover){.card.sk:hover .num{color:#2a0a0c;-webkit-text-stroke-color:var(--red)}}
+.tick{overflow:hidden;border-block:1px solid #2a2a2a;background:rgba(0,0,0,.5);margin:0 0 30px;padding:10px 0;white-space:nowrap}
+.tk{display:inline-flex;gap:34px;animation:mq 32s linear infinite;will-change:transform;font:600 13px/1 Inter,sans-serif;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+.tk b{color:var(--red);font-weight:400}
+.tick.off .tk{animation-play-state:paused}
+.btn{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rp .6s ease-out forwards;pointer-events:none}
+@keyframes rp{to{transform:scale(3.2);opacity:0}}
+.btn.r{animation:ring 2.4s infinite}
+#modal.open .mb li{animation:up .4s var(--ease) backwards;animation-delay:calc(var(--li,0)*60ms + .15s)}
+.havatar{animation:bob 4s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.hero h1{animation:none}}
 </style>
 </head>
@@ -377,7 +416,7 @@ function enter(p){
   ['#nav','#home','#rows','#contact'].forEach(s=>$(s).classList.remove('hidden'));
   $('#profiles').classList.add('out');
   window.scrollTo(0,0);
-  cyberOn = true; initHero();
+  cyberOn = true; initHero(); playHero();
 }
 $('#logo').onclick = ()=>{cyberOn=false;$('#profiles').classList.remove('out');window.scrollTo(0,0);};
 
@@ -444,7 +483,7 @@ function openModal(o){
   if(o.tags&&o.tags.length) h += `<h4>Tools used</h4><div class="tags">${o.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`;
   if(o.bullets&&o.bullets.length) h += `<h4>${o.tags?'What I did':'Details'}</h4><ul>${o.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`;
   if(o.link) h += `<a class="btn w" href="${esc(o.link)}" target="_blank" rel="noopener">View Project</a>`;
-  $('#mb').innerHTML = h; startLog(o);
+  $('#mb').innerHTML = h; startLog(o); $('#mb').querySelectorAll('li').forEach((l,i)=>l.style.setProperty('--li',Math.min(i,8)));
   modal.classList.add('open'); $('#mClose').focus();
   document.body.style.overflow='hidden';
 }
@@ -577,6 +616,38 @@ function startLog(o){
   if(!REDUCE) logT=setInterval(add,1000);
 }
 function stopLog(){ clearInterval(logT); logT=null; }
+
+/* =====================================================================
+   MORE ANIMATIONS — letter-by-letter name, staggered hero, card cascade,
+   hero photo parallax, skills ticker, button ripple. Everything pauses off-screen.
+   ===================================================================== */
+function playHero(){
+  const h = $('#hName'); h.setAttribute('aria-label', ME.name);
+  h.innerHTML = [...ME.name].map((c,i)=>`<span class="ltr" aria-hidden="true" style="--d:${i}">${c}</span>`).join('');
+  const home = $('#home'); home.classList.remove('go'); void home.offsetWidth; home.classList.add('go');
+}
+(function(){
+  /* index every card so rows cascade in */
+  document.querySelectorAll('.track').forEach(t=>[...t.children].forEach((c,i)=>c.style.setProperty('--ci',Math.min(i,8))));
+  document.querySelectorAll('.facts span').forEach((c,i)=>c.style.setProperty('--ci',i));
+  /* skills ticker above the About panel */
+  const items=['CEH','CND','ECSS','Splunk SIEM','Kali Linux','Apache','Linux','Ubuntu','PowerShell','Python','Packet Tracer','OWASP Juice Shop'];
+  const one=items.map(x=>`<span>${x}</span><b>✦</b>`).join('');
+  const tick=el('div','tick',`<div class="tk" aria-hidden="true">${one}${one}</div>`); rows.prepend(tick);
+  /* pause hero + ticker animations when off-screen */
+  const home=$('#home');
+  new IntersectionObserver(e=>home.classList.toggle('off',!e[0].isIntersecting)).observe(home);
+  new IntersectionObserver(e=>tick.classList.toggle('off',!e[0].isIntersecting)).observe(tick);
+  /* hero photo parallax (one rAF-throttled listener) */
+  const img=document.querySelector('.hero-photo');
+  if(img && !REDUCE){ let t=false;
+    addEventListener('scroll',()=>{ if(t) return; t=true; requestAnimationFrame(()=>{
+      if(scrollY<innerHeight*1.2) img.style.transform=`translate3d(0,${(scrollY*.16).toFixed(1)}px,0)`; t=false; }); },{passive:true}); }
+  /* button ripple */
+  document.addEventListener('click',e=>{ const b=e.target.closest('.btn'); if(!b||REDUCE) return;
+    const r=b.getBoundingClientRect(), d=Math.max(r.width,r.height), s=document.createElement('span'); s.className='rip';
+    s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`; b.appendChild(s); setTimeout(()=>s.remove(),600); });
+})();
 </script>
 </body>
 </html>
