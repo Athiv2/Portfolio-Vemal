@@ -223,6 +223,26 @@ main{margin-top:-6vh;position:relative;z-index:5;padding-bottom:30px}
 .btn.r{animation:ring 2.4s infinite}
 #modal.open .mb li{animation:up .4s var(--ease) backwards;animation-delay:calc(var(--li,0)*60ms + .15s)}
 .havatar{animation:bob 4s ease-in-out infinite}
+
+/* ===== Tech animations v2 ===== */
+@keyframes scan{from{transform:translateY(-110px)}to{transform:translateY(100vh)}}
+@keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+.scan{position:absolute;left:0;right:0;top:0;height:110px;background:linear-gradient(transparent,rgba(229,9,20,.13),transparent);animation:scan 6s linear infinite;pointer-events:none;z-index:1}
+#home.off .scan{animation-play-state:paused}
+.spot{position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(380px circle at var(--mx,70%) var(--my,40%),rgba(229,9,20,.17),transparent 60%)}
+#ring{position:fixed;left:0;top:0;width:34px;height:34px;border:1.5px solid rgba(229,9,20,.75);border-radius:50%;pointer-events:none;z-index:500;opacity:0;transition:width .2s,height .2s,background .2s,opacity .3s;will-change:transform}
+#ring.on{opacity:1}body.hov #ring{width:58px;height:58px;background:rgba(229,9,20,.12)}
+.hc{position:absolute;width:0;height:0;border:2px solid #fff;opacity:0;transition:all .3s var(--ease);z-index:4;pointer-events:none}
+.hc.a{top:8px;left:8px;border-right:0;border-bottom:0}.hc.b{bottom:8px;right:8px;border-left:0;border-top:0}
+@media(hover:hover){.card:hover .hc{width:18px;height:18px;opacity:1}}
+#contact{position:relative;isolation:isolate}
+#net{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.55;pointer-events:none}
+.stats{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.stat{background:#101010;border:1px solid #3a1014;border-radius:8px;padding:8px 14px;min-width:92px}
+.stat b{font:400 30px/1 'Bebas Neue',Impact,sans-serif;color:var(--red);display:block;letter-spacing:.04em}
+.stat span{font-size:11px;color:var(--mut);letter-spacing:.08em}
+.sp{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);pointer-events:none;z-index:450;animation:spk .6s ease-out forwards}
+@media(max-width:560px){.stats{justify-content:center}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.hero h1{animation:none}}
 </style>
 </head>
@@ -584,13 +604,23 @@ function initHero(){
   const a = el('section','',`<div class="ab">${ME.photo?`<img src="${ME.photo}" alt="Vemalathithan" loading="lazy" onerror="this.remove()">`:''}<div>
     <h2 class="bebas">About Me</h2>
     <p>Diploma holder in Computer Networking Technology (CGPA 3.36) with EC-Council CEH, CND and ECSS certifications and hands-on IT support experience in a school. Built a Splunk SIEM detection lab. Looking for an IT support, NOC or SOC L1 role.</p>
-    <div class="facts"><span>📍 Banting, Selangor</span><span>🎓 ILP Kuala Langat</span><span>🛡️ CEH · CND · ECSS</span><span>⏱ 1 month notice</span></div></div></div>`);
+    <div class="facts"><span>📍 Banting, Selangor</span><span>🎓 ILP Kuala Langat</span><span>🛡️ CEH · CND · ECSS</span><span>⏱ 1 month notice</span></div>
+    <div class="stats"><div class="stat"><b data-to="3">0</b><span>EC-COUNCIL CERTS</span></div><div class="stat"><b data-to="3">0</b><span>CISCO CERTS</span></div><div class="stat"><b data-to="3.36" data-dec="2">0</b><span>DIPLOMA CGPA</span></div><div class="stat"><b data-to="8">0</b><span>CORE SKILLS</span></div></div></div></div>`);
   a.id = 'about'; rows.prepend(a);
 })();
 
+/* ---- decrypt-style text scramble for row titles ---- */
+function scr(sec){
+  const h=sec.querySelector('h2'); if(!h||REDUCE) return;
+  const tn=[...h.childNodes].find(n=>n.nodeType===3); if(!tn) return;
+  const txt=tn.nodeValue, G='01#$%<>/{}', t0=performance.now(), D=700;
+  (function f(t){ const p=Math.min((t-t0)/D,1), k=Math.floor(p*txt.length);
+    tn.nodeValue=[...txt].map((c,i)=>c===' '||i<k?c:G[Math.random()*G.length|0]).join('');
+    if(p<1) requestAnimationFrame(f); else tn.nodeValue=txt; })(t0);
+}
 /* ---- Row reveal on scroll (one shared observer) ---- */
 if(!REDUCE){
-  const rio = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); rio.unobserve(e.target); } }),{threshold:.12});
+  const rio = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); scr(e.target); rio.unobserve(e.target); } }),{threshold:.12});
   document.querySelectorAll('.row,#about').forEach(r=>{ r.classList.add('rv'); rio.observe(r); });
 }
 
@@ -647,6 +677,65 @@ function playHero(){
   document.addEventListener('click',e=>{ const b=e.target.closest('.btn'); if(!b||REDUCE) return;
     const r=b.getBoundingClientRect(), d=Math.max(r.width,r.height), s=document.createElement('span'); s.className='rip';
     s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`; b.appendChild(s); setTimeout(()=>s.remove(),600); });
+})();
+
+/* =====================================================================
+   TECH ANIMATIONS v2 — scan line, pointer spotlight, cursor ring, HUD corners,
+   network-graph footer, decrypt titles, count-up stats, spark bursts, magnetic buttons.
+   ===================================================================== */
+(function(){
+  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const home = $('#home');
+  /* hero scan line + pointer spotlight */
+  if(!REDUCE){
+    home.prepend(el('div','scan'));
+    if(fine){ const sp=el('div','spot'); home.prepend(sp); let t=false,x=0,y=0;
+      home.addEventListener('pointermove',e=>{ const r=home.getBoundingClientRect(); x=e.clientX-r.left; y=e.clientY-r.top; if(t) return; t=true;
+        requestAnimationFrame(()=>{ sp.style.setProperty('--mx',x+'px'); sp.style.setProperty('--my',y+'px'); t=false; }); }); }
+  }
+  /* HUD corners on cards */
+  document.querySelectorAll('.card:not(.sk)').forEach(c=>c.insertAdjacentHTML('beforeend','<i class="hc a"></i><i class="hc b"></i>'));
+  /* cursor ring (desktop only, runs only while the pointer moves) */
+  if(fine && !REDUCE){
+    const ring=el('div',null); ring.id='ring'; document.body.appendChild(ring);
+    let mx=0,my=0,rx=0,ry=0,run=false;
+    const loop=()=>{ rx+=(mx-rx)*.2; ry+=(my-ry)*.2; ring.style.transform=`translate3d(${rx-17}px,${ry-17}px,0)`;
+      if(Math.abs(mx-rx)+Math.abs(my-ry)>.5) requestAnimationFrame(loop); else run=false; };
+    addEventListener('pointermove',e=>{ mx=e.clientX; my=e.clientY; ring.classList.add('on'); if(!run){run=true;requestAnimationFrame(loop);} });
+    document.addEventListener('pointerover',e=>document.body.classList.toggle('hov',!!e.target.closest('a,button,.card')));
+    document.documentElement.addEventListener('pointerleave',()=>ring.classList.remove('on'));
+  }
+  /* magnetic hero buttons */
+  if(fine && !REDUCE) document.querySelectorAll('.hero .btn').forEach(b=>{
+    b.addEventListener('pointermove',e=>{ const r=b.getBoundingClientRect(); b.style.transform=`translate(${((e.clientX-r.left-r.width/2)*.18).toFixed(1)}px,${((e.clientY-r.top-r.height/2)*.28).toFixed(1)}px)`; });
+    b.addEventListener('pointerleave',()=>{ b.style.transform=''; }); });
+  /* spark burst on skill cards */
+  if(!REDUCE) document.querySelectorAll('.card.sk').forEach(c=>c.addEventListener('click',()=>{
+    const r=c.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    for(let i=0;i<12;i++){ const a=Math.random()*6.283, d=40+Math.random()*60, s=el('span','sp');
+      s.style.cssText=`left:${cx}px;top:${cy}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`; document.body.appendChild(s); setTimeout(()=>s.remove(),650); } }));
+  /* count-up stats when visible */
+  const so=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; so.unobserve(e.target);
+    const b=e.target, to=+b.dataset.to, dec=+(b.dataset.dec||0);
+    if(REDUCE){ b.textContent=to.toFixed(dec); return; }
+    const t0=performance.now(); (function f(t){ const p=Math.min((t-t0)/1100,1), v=to*(1-Math.pow(1-p,3)); b.textContent=v.toFixed(dec); if(p<1) requestAnimationFrame(f); })(t0); }),{threshold:.6});
+  document.querySelectorAll('.stat b').forEach(b=>so.observe(b));
+  /* network graph behind the footer call-to-action */
+  if(!REDUCE){
+    const ft=$('#contact'), cv=document.createElement('canvas'); cv.id='net'; ft.prepend(cv);
+    const c=cv.getContext('2d'); let N=[], vis=false, last=0;
+    const init=()=>{ cv.width=ft.clientWidth; cv.height=ft.clientHeight; const n=cv.width<600?22:40;
+      N=Array.from({length:n},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4})); };
+    const draw=t=>{ if(!vis) return;
+      if(t-last>33){ last=t; c.clearRect(0,0,cv.width,cv.height);
+        for(const p of N){ p.x+=p.vx; p.y+=p.vy; if(p.x<0||p.x>cv.width)p.vx*=-1; if(p.y<0||p.y>cv.height)p.vy*=-1; }
+        for(let i=0;i<N.length;i++){ const a=N[i]; c.fillStyle='rgba(229,9,20,.8)'; c.fillRect(a.x-1.5,a.y-1.5,3,3);
+          for(let j=i+1;j<N.length;j++){ const b=N[j], d=Math.hypot(a.x-b.x,a.y-b.y);
+            if(d<120){ c.strokeStyle=`rgba(229,9,20,${(.35*(1-d/120)).toFixed(2)})`; c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke(); } } } }
+      requestAnimationFrame(draw); };
+    new IntersectionObserver(e=>{ vis=e[0].isIntersecting; if(vis){ if(!cv.width||cv.width!==ft.clientWidth) init(); requestAnimationFrame(draw); } }).observe(ft);
+    let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(vis) init(); },250); });
+  }
 })();
 </script>
 </body>
